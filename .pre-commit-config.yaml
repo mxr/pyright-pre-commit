@@ -22,6 +22,7 @@ repos:
   hooks:
   - id: pretty-format-yaml
     args: [--autofix]
+    exclude: ^(\.pre-commit-hooks\.yaml)$
 - repo: https://github.com/mxr/mirrors-ty
   rev: 01aac24b89157f044c74bc32d90456df0de87873  # frozen: v0.0.108
   hooks:
