@@ -1,5 +1,10 @@
-stack: [python]
+stack: [mirror, python]
 opt:
+  mirror:
+    engine: lockstep
+    package: pyright
+    registry: npm
+    version-file: pyright_pre_commit/__init__.py
   python:
     min-version: '3.11'
     custom-managers: true
