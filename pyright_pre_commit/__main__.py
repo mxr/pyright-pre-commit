@@ -6,16 +6,6 @@ import sys
 from pathlib import Path
 
 
-def _vendor_dir() -> Path:
-    return Path(__file__).parent / "_vendor"
-
-
-def _node_bin(vendor_dir: Path) -> Path:
-    if sys.platform == "win32":
-        return vendor_dir / "node" / "node.exe"
-    return vendor_dir / "node" / "bin" / "node"
-
-
 def main() -> None:
     vendor_dir = _vendor_dir()
     node = _node_bin(vendor_dir)
@@ -37,6 +27,16 @@ def main() -> None:
         sys.exit(subprocess.call(argv))
     else:
         os.execv(str(node), argv)
+
+
+def _vendor_dir() -> Path:
+    return Path(__file__).parent / "_vendor"
+
+
+def _node_bin(vendor_dir: Path) -> Path:
+    if sys.platform == "win32":
+        return vendor_dir / "node" / "node.exe"
+    return vendor_dir / "node" / "bin" / "node"
 
 
 if __name__ == "__main__":

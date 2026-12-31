@@ -18,16 +18,6 @@ from pyright_pre_commit._fetch import _node_platform_arch
 from pyright_pre_commit._fetch import fetch_vendor
 
 
-def _tar_gz(members):
-    buf = io.BytesIO()
-    with tarfile.open(fileobj=buf, mode="w:gz") as tar:
-        for name, data in members:
-            info = tarfile.TarInfo(name=name)
-            info.size = len(data)
-            tar.addfile(info, io.BytesIO(data))
-    return buf.getvalue()
-
-
 def _zip(members):
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as zf:
@@ -99,6 +89,16 @@ def test_fetch_pyright(download, tmp_path):
     assert (dest / "dist" / "pyright.js").read_bytes() == b"code"
     assert not (dest / "dist" / "pyright.js.map").exists()
     assert not (dest / "not-package").exists()
+
+
+def _tar_gz(members):
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w:gz") as tar:
+        for name, data in members:
+            info = tarfile.TarInfo(name=name)
+            info.size = len(data)
+            tar.addfile(info, io.BytesIO(data))
+    return buf.getvalue()
 
 
 @pytest.mark.parametrize(

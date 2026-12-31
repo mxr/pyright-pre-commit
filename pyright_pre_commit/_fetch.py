@@ -15,6 +15,32 @@ if TYPE_CHECKING:
 NODE_VERSION = "26.15.1"
 
 
+def fetch_vendor(vendor_dir: Path, pyright_version: str) -> None:
+    _fetch_node(NODE_VERSION, *_node_platform_arch(), vendor_dir / "node")
+    _fetch_pyright(pyright_version, vendor_dir / "pyright")
+
+
+def _fetch_node(version: str, node_platform: str, arch: str, dest: Path) -> None:
+    dest.mkdir(parents=True, exist_ok=True)
+    archive_stem = f"node-v{version}-{node_platform}-{arch}"
+
+    if node_platform == "win":
+        data = _download(f"https://nodejs.org/dist/v{version}/{archive_stem}.zip")
+        with (
+            zipfile.ZipFile(io.BytesIO(data)) as zf,
+            zf.open(f"{archive_stem}/node.exe") as src,
+            open(dest / "node.exe", "wb") as out,
+        ):
+            out.write(src.read())
+    else:
+        data = _download(f"https://nodejs.org/dist/v{version}/{archive_stem}.tar.gz")
+        with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tar:
+            member = tar.getmember(f"{archive_stem}/bin/node")
+            member.name = "bin/node"
+            tar.extract(member, dest, filter="data")
+        (dest / "bin" / "node").chmod(0o755)
+
+
 def _node_platform_arch() -> tuple[str, str]:
     system = platform.system()
     machine = platform.machine().lower()
@@ -42,12 +68,6 @@ def _node_platform_arch() -> tuple[str, str]:
     return node_platform, arch
 
 
-def _download(url: str) -> bytes:
-    print(f"pyright-pre-commit: fetching {url}", flush=True)
-    with urllib.request.urlopen(url) as resp:
-        return cast("bytes", resp.read())
-
-
 def _fetch_pyright(version: str, dest: Path) -> None:
     data = _download(f"https://registry.npmjs.org/pyright/-/pyright-{version}.tgz")
     dest.mkdir(parents=True, exist_ok=True)
@@ -63,27 +83,7 @@ def _fetch_pyright(version: str, dest: Path) -> None:
             tar.extract(member, dest, filter="data")
 
 
-def _fetch_node(version: str, node_platform: str, arch: str, dest: Path) -> None:
-    dest.mkdir(parents=True, exist_ok=True)
-    archive_stem = f"node-v{version}-{node_platform}-{arch}"
-
-    if node_platform == "win":
-        data = _download(f"https://nodejs.org/dist/v{version}/{archive_stem}.zip")
-        with (
-            zipfile.ZipFile(io.BytesIO(data)) as zf,
-            zf.open(f"{archive_stem}/node.exe") as src,
-            open(dest / "node.exe", "wb") as out,
-        ):
-            out.write(src.read())
-    else:
-        data = _download(f"https://nodejs.org/dist/v{version}/{archive_stem}.tar.gz")
-        with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tar:
-            member = tar.getmember(f"{archive_stem}/bin/node")
-            member.name = "bin/node"
-            tar.extract(member, dest, filter="data")
-        (dest / "bin" / "node").chmod(0o755)
-
-
-def fetch_vendor(vendor_dir: Path, pyright_version: str) -> None:
-    _fetch_node(NODE_VERSION, *_node_platform_arch(), vendor_dir / "node")
-    _fetch_pyright(pyright_version, vendor_dir / "pyright")
+def _download(url: str) -> bytes:
+    print(f"pyright-pre-commit: fetching {url}", flush=True)
+    with urllib.request.urlopen(url) as resp:
+        return cast("bytes", resp.read())
